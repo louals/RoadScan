@@ -14,6 +14,9 @@ export type Report = {
   created_at?: string | null;
 };
 
+/** Coarse public map data; the API deliberately omits images and report details. */
+export type PublicMapPin = { id: number; latitude: number; longitude: number };
+
 export type Prediction = {
   status: string;
   report_id: number;
@@ -38,13 +41,13 @@ export type AuthSession = { expires_in: number; user: RoadScanUser };
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
 /** Load the map in one bounded request to avoid repeated pagination traffic. */
-export async function getReports(): Promise<Report[]> {
+export async function getReports(): Promise<PublicMapPin[]> {
   const response = await fetch(`${API_URL}/api/v1/reports?skip=0&limit=500`, {
     cache: "no-store",
     credentials: "include",
   });
   if (!response.ok) throw new Error(`Could not load reports (${response.status}).`);
-  return response.json() as Promise<Report[]>;
+  return response.json() as Promise<PublicMapPin[]>;
 }
 
 /** Cookie authentication is sent by the browser; no token is readable by frontend code. */

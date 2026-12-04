@@ -8,6 +8,7 @@ import { AdminFilters, AdminStats, PhotoLightbox, ReportTable } from "@/componen
 import { ReportStatusBanner } from "@/components/report-status-banner";
 import { RoadScanMark } from "@/components/roadscan-mark";
 import { getAdminReports, getCurrentUser, logoutAccount, Report, RoadScanUser } from "@/lib/roadscan-api";
+import { getConfidenceBand } from "@/lib/confidence.mjs";
 import { toast } from "sonner";
 import "../report.css";
 
@@ -37,7 +38,8 @@ function filterReports(reports: Report[], query: string, filter: string): Report
   const needle = query.trim().toLowerCase();
   return reports.filter((report) => {
     const searchable = `${report.defect_type || ""} ${report.id} ${report.latitude} ${report.longitude}`.toLowerCase();
-    return (!needle || searchable.includes(needle)) && (filter === "all" || report.status === filter);
+    const band = getConfidenceBand(report.confidence_score, report.detection_count, report.status);
+    return (!needle || searchable.includes(needle)) && (filter === "all" || band === filter);
   });
 }
 

@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { getCurrentUser, getReports, logoutAccount, Report, RoadScanUser } from "@/lib/roadscan-api";
+import { getCurrentUser, getReports, logoutAccount, PublicMapPin, RoadScanUser } from "@/lib/roadscan-api";
 import { getVisibleMapReports } from "@/lib/report-helpers";
 
 type PublicRoadData = {
-  reports: Report[];
+  reports: PublicMapPin[];
   visibleCount: number;
   currentUser: RoadScanUser | null;
   userReady: boolean;
@@ -18,7 +18,7 @@ type PublicRoadData = {
 
 /** Load public map data and verify any browser cookie session on the client. */
 export function usePublicRoadData(): PublicRoadData {
-  const [reports, setReports] = useState<Report[]>([]);
+  const [reports, setReports] = useState<PublicMapPin[]>([]);
   const [currentUser, setCurrentUser] = useState<RoadScanUser | null>(null);
   const [userReady, setUserReady] = useState(false);
   const [loading, setLoading] = useState(true);

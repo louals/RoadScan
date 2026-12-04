@@ -6,7 +6,7 @@ import { LogOut, ShieldCheck } from "lucide-react";
 import { CameraCaptureForm } from "@/components/camera-capture-form";
 import { ReportStatusBanner } from "@/components/report-status-banner";
 import { RoadScanMark } from "@/components/roadscan-mark";
-import { Report, RoadScanUser } from "@/lib/roadscan-api";
+import { PublicMapPin, RoadScanUser } from "@/lib/roadscan-api";
 import { usePublicRoadData } from "@/hooks/use-public-road-data";
 import "./report.css";
 
@@ -69,7 +69,7 @@ function PublicHeader({ user, userReady, onSignOut }: {
 }
 
 function PublicMap({ reports, visibleCount, loading, error, onRetry }: {
-  reports: Report[];
+  reports: PublicMapPin[];
   visibleCount: number;
   loading: boolean;
   error: string;

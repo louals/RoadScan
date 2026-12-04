@@ -51,17 +51,21 @@ class ReportCreate(ReportBase):
     detections_json: Optional[str] = None
     user_id: Optional[int] = None
 
-class PublicReportResponse(ReportBase):
+class PublicMapPinResponse(BaseModel):
+    """Expose only a coarse map point for high-confidence public reports."""
+    id: int
+    latitude: float
+    longitude: float
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ReportResponse(ReportBase):
+    """Full report representation for authenticated administrator endpoints."""
     id: int
     image_url: Optional[str] = None
     annotated_image_url: Optional[str] = None
     status: str
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
-
-    model_config = ConfigDict(from_attributes=True)
-
-
-class ReportResponse(PublicReportResponse):
-    """Full report representation for authenticated administrator endpoints."""
     user_id: Optional[int] = None

@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import L from "leaflet";
-import type { Report } from "@/lib/roadscan-api";
-import { createReportPin, createReportPopup } from "@/lib/map-helpers";
+import type { PublicMapPin } from "@/lib/roadscan-api";
+import { createReportPin } from "@/lib/map-helpers";
 import { getVisibleMapReports } from "@/lib/report-helpers";
 
-type Props = { reports: Report[] };
+type Props = { reports: PublicMapPin[] };
 const ALGERIA_BOUNDS = L.latLngBounds([18.85, -8.75], [37.2, 12.15]);
 
 /** Display the reported defects while keeping the camera and form independent of Leaflet. */
@@ -39,9 +39,7 @@ export default function ReportMap({ reports }: Props) {
     if (!layer || !mapRef.current) return;
     layer.clearLayers();
     mapReports.forEach((report) => {
-      L.marker([report.latitude, report.longitude], { icon: createReportPin(), keyboard: true })
-        .bindPopup(createReportPopup(report), { maxWidth: 240 })
-        .addTo(layer);
+      createReportPin(report.latitude, report.longitude).addTo(layer);
     });
   }, [mapReports]);
 

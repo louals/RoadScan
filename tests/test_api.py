@@ -28,13 +28,31 @@ def client(monkeypatch):
     TestingSession = sessionmaker(autocommit=False, autoflush=False, bind=engine)
     session = TestingSession()
     session.add(Report(
-        latitude=36.75,
-        longitude=3.05,
+        latitude=36.75321,
+        longitude=3.05123,
         defect_type="Pothole",
         confidence_score=0.91,
         detection_count=1,
         status="detected",
         user_id=987,
+    ))
+    session.add(Report(
+        latitude=36.71,
+        longitude=3.02,
+        defect_type="Pothole",
+        confidence_score=0.55,
+        detection_count=1,
+        status="detected",
+        user_id=988,
+    ))
+    session.add(Report(
+        latitude=35.81234,
+        longitude=4.12345,
+        defect_type="Pavement crack",
+        confidence_score=0.70,
+        detection_count=1,
+        status="detected",
+        user_id=989,
     ))
     session.commit()
     session.close()
@@ -66,12 +84,16 @@ def test_health_endpoint(client):
 def test_public_reports_support_limit_500_and_hide_user_id(client):
     response = client.get("/api/v1/reports?skip=0&limit=500")
     assert response.status_code == 200
-    assert len(response.json()) == 1
-    assert response.json()[0]["defect_type"] == "Pothole"
-    assert "user_id" not in response.json()[0]
+    pins = response.json()
+    assert {pin["id"] for pin in pins} == {1, 3}
+    assert all(set(pin) == {"id", "latitude", "longitude"} for pin in pins)
+    primary = next(pin for pin in pins if pin["id"] == 1)
+    assert primary["latitude"] == 36.75
+    assert primary["longitude"] == 3.05
     detail = client.get("/api/v1/reports/1")
     assert detail.status_code == 200
-    assert "user_id" not in detail.json()
+    assert set(detail.json()) == {"id", "latitude", "longitude"}
+    assert client.get("/api/v1/reports/2").status_code == 404
 
 
 def test_auth_uses_secure_http_only_cookie_and_logout_clears_it(client):

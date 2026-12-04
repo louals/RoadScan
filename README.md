@@ -2,6 +2,8 @@
 
 RoadScan is a community pothole reporting app for Algeria. The Next.js frontend captures a fresh photo from the live camera, attaches browser geolocation separately, and shows detected reports on an Algeria-only Leaflet map. FastAPI stores reports in Supabase PostgreSQL and uses the signed-in user as the report owner.
 
+The public map only shows detections with at least 70% model confidence. Public markers are small red dots using coordinates rounded to two decimal places; images and report details stay off the public map. The admin review table labels scores from 30% to under 70% as needing review, scores under 30% as low confidence, and scores of 70% or more as flagged.
+
 ## Local setup
 
 The backend reads its ignored root `.env` file. Copy `.env.example` to `.env` and fill in database and Cloudinary settings. `JWT_SECRET_KEY` must be a random value of at least 32 characters. The frontend reads `frontend/.env.local`; use `NEXT_PUBLIC_API_URL=http://localhost:8001` so local requests share the `localhost` site with the frontend and can send its secure session cookie.

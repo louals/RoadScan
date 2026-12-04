@@ -78,19 +78,6 @@ body {
 /* Leaflet tweaks */
 .rs-map .leaflet-control-zoom{border:0; box-shadow:0 4px 14px #0003; border-radius:12px; overflow:hidden}
 .rs-map .leaflet-control-zoom a{width:42px; height:42px; line-height:42px; font-size:20px; color:#1d2327}
-.rs-map .leaflet-popup-content-wrapper{border-radius:14px; padding:2px}
-.rs-map .leaflet-popup-content{margin:10px; font-family:inherit}
-.rs-pin{background:transparent; border:0}
-.rs-pin span{
-  position:absolute; left:2px; top:1px; width:24px; height:24px; background:var(--paint);
-  border:3px solid #121416; border-radius:50% 50% 50% 0; transform:rotate(-45deg); box-shadow:0 3px 6px #0005;
-}
-.rs-pin span i{position:absolute; inset:4px; border-radius:50%; background:#121416}
-.rs-pop{width:200px}
-.rs-pop img{width:100%; height:112px; object-fit:cover; border-radius:8px; margin-bottom:8px; display:block}
-.rs-pop b{display:block; font-size:15px; font-weight:800; color:#14181b}
-.rs-pop p{margin:3px 0 6px; font-size:13px; color:#4b565c; line-height:1.4}
-.rs-pop small{font-size:12px; color:#76828a}
 
 /* Report panel (bottom sheet on phones, sidebar on desktop) */
 .rs-panel{
@@ -828,6 +815,22 @@ body {
 .rs-status-review i {
   background: var(--paint);
 }
+
+.rs-status-flagged {
+  background: rgba(229, 72, 77, 0.12);
+  color: #f2767a;
+  border: 1px solid rgba(229, 72, 77, 0.3);
+}
+
+.rs-status-flagged i { background: #e5484d; }
+
+.rs-status-low-confidence {
+  background: rgba(156, 166, 176, 0.1);
+  color: #aeb8c1;
+  border: 1px solid rgba(156, 166, 176, 0.22);
+}
+
+.rs-status-low-confidence i { background: #9ca6b0; }
 
 .rs-status-clear {
   background: rgba(98, 209, 156, 0.12);

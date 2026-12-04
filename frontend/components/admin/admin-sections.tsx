@@ -13,17 +13,18 @@ import {
   ZoomIn,
 } from "lucide-react";
 import { formatReportDate, Report } from "@/lib/roadscan-api";
+import { getConfidenceBand } from "@/lib/confidence.mjs";
 
 /** Summarize report totals and review state for the admin overview. */
 export function AdminStats({ reports, loading }: { reports: Report[]; loading: boolean }) {
-  const pending = reports.filter((report) => report.status === "detected").length;
-  const clear = reports.filter((report) => report.status === "clear").length;
+  const flagged = reports.filter((report) => getConfidenceBand(report.confidence_score, report.detection_count, report.status) === "flagged").length;
+  const review = reports.filter((report) => getConfidenceBand(report.confidence_score, report.detection_count, report.status) === "review").length;
   const latest = reports[0] ? formatReportDate(reports[0].created_at) : "—";
   return (
     <section className="rs-metrics-grid" aria-label="Overview metrics">
       <Metric label="Total reports" value={loading ? "—" : reports.length} note="Community submissions" icon={<Activity size={16} />} />
-      <Metric label="Needs review" value={loading ? "—" : pending} note="Detected road defects" icon={<TriangleAlert size={16} style={{ color: "var(--paint)" }} />} accent="rs-highlight-amber" />
-      <Metric label="Clear scans" value={loading ? "—" : clear} note="No defects detected" icon={<Shield size={16} style={{ color: "var(--ok)" }} />} accent="rs-highlight-green" />
+      <Metric label="Flagged · 70%+" value={loading ? "—" : flagged} note="Eligible for public map" icon={<TriangleAlert size={16} style={{ color: "var(--paint)" }} />} accent="rs-highlight-amber" />
+      <Metric label="Needs review · 30–69%" value={loading ? "—" : review} note="Not shown on public map" icon={<Shield size={16} style={{ color: "var(--ok)" }} />} accent="rs-highlight-green" />
       <Metric label="Latest submission" value={loading ? "—" : latest} note="Most recent report" icon={<Clock3 size={16} />} compact />
     </section>
   );
@@ -53,8 +54,7 @@ type FiltersProps = {
 
 /** Keep search and status controls adjacent to the rows they filter. */
 export function AdminFilters({ reports, query, filter, onQuery, onFilter, children }: FiltersProps) {
-  const pending = reports.filter((report) => report.status === "detected").length;
-  const clear = reports.filter((report) => report.status === "clear").length;
+  const countBand = (band: string) => reports.filter((report) => getConfidenceBand(report.confidence_score, report.detection_count, report.status) === band).length;
   return (
     <section className="rs-panel-card" aria-labelledby="reports-panel-heading">
       <div className="rs-panel-header">
@@ -62,16 +62,16 @@ export function AdminFilters({ reports, query, filter, onQuery, onFilter, childr
           <h2 id="reports-panel-heading">Community reports <span className="rs-panel-count-tag">{reports.length}</span></h2>
           <p>Ordered by newest submission first</p>
         </div>
-        <AdminFilterControls {...{ query, filter, reports, pending, clear, onQuery, onFilter }} />
+        <AdminFilterControls {...{ query, filter, reports, onQuery, onFilter }} counts={{ flagged: countBand("flagged"), review: countBand("review"), low: countBand("low-confidence"), clear: countBand("clear") }} />
       </div>
       {children}
     </section>
   );
 }
 
-type FilterControlsProps = Omit<FiltersProps, "children"> & { pending: number; clear: number };
+type FilterControlsProps = Omit<FiltersProps, "children"> & { counts: { flagged: number; review: number; low: number; clear: number } };
 
-function AdminFilterControls({ query, filter, reports, pending, clear, onQuery, onFilter }: FilterControlsProps) {
+function AdminFilterControls({ query, filter, reports, counts, onQuery, onFilter }: FilterControlsProps) {
   return (
     <div className="rs-admin-toolbar">
       <div className="rs-search-bar">
@@ -81,8 +81,10 @@ function AdminFilterControls({ query, filter, reports, pending, clear, onQuery, 
       </div>
       <select className="rs-select" value={filter} onChange={(event) => onFilter(event.target.value)} aria-label="Filter report status">
         <option value="all">All statuses ({reports.length})</option>
-        <option value="detected">Needs review ({pending})</option>
-        <option value="clear">Clear scans ({clear})</option>
+        <option value="flagged">Flagged · 70%+ ({counts.flagged})</option>
+        <option value="review">Needs review · 30–69% ({counts.review})</option>
+        <option value="low-confidence">Low confidence · under 30% ({counts.low})</option>
+        <option value="clear">Clear scans ({counts.clear})</option>
       </select>
     </div>
   );
@@ -136,8 +138,9 @@ function ConfidenceMeter({ report, value }: { report: Report; value: number }) {
 }
 
 function ReportStatus({ report }: { report: Report }) {
-  const isClear = report.status === "clear";
-  return <span className={`rs-status-tag ${isClear ? "rs-status-clear" : "rs-status-review"}`}><i />{isClear ? "Clear" : "Needs Review"}</span>;
+  const band = getConfidenceBand(report.confidence_score, report.detection_count, report.status);
+  const labels = { flagged: "Flagged · 70%+", review: "Needs review · 30–69%", "low-confidence": "Low confidence", clear: "Clear" };
+  return <span className={`rs-status-tag rs-status-${band}`}><i />{labels[band]}</span>;
 }
 
 type ReportTableProps = { reports: Report[]; total: number; loading: boolean; query: string; filter: string; onSelect: (report: Report) => void };
