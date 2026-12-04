@@ -9,6 +9,7 @@ env/
 # Python Cache & Compiled Files
 __pycache__/
 *.py[cod]
+.pytest_cache/
 
 # IDE & Editor Settings
 .vscode/

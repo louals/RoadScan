@@ -163,6 +163,13 @@ body {
 .rs-cam-close:focus-visible,.rs-cam-shutter:focus-visible{outline:3px solid #fff; outline-offset:3px}
 .rs-cam{--paint:#f2a93b}
 
+.rs-admin-brand{display:flex;align-items:center;gap:10px}
+.rs-admin-user{cursor:default;background:var(--asphalt-3)}
+.rs-admin-loading{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60vh;color:var(--dim)}
+.rs-lightbox-actions{display:flex;align-items:center;gap:10px}
+.rs-lightbox-id{font-size:16px;color:var(--paint)}
+.rs-lightbox-description{display:block;margin-top:2px;color:var(--dim);font-size:13px;text-transform:capitalize}
+
 /* Small phones */
 @media(max-width:520px){
   .rs-username,.rs-label{display:none}

@@ -1,3 +1,5 @@
+"""Authenticated image validation, inference, and report persistence endpoint."""
+
 import io
 import json
 import math
@@ -23,6 +25,7 @@ ALGERIA_LON_MIN, ALGERIA_LON_MAX = -8.7, 12.1
 
 
 def is_algeria_coordinate(lat: float, lon: float) -> bool:
+    """Reject non-finite or out-of-country coordinates before storage."""
     return (
         math.isfinite(lat)
         and math.isfinite(lon)
@@ -39,6 +42,7 @@ async def predict_road_defect(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    """Validate and analyze one photo, then persist it as the signed-in user."""
     # 1. Validate coordinates
     if not is_algeria_coordinate(latitude, longitude):
         raise HTTPException(

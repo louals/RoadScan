@@ -4,7 +4,7 @@ RoadScan is a community pothole reporting app for Algeria. The Next.js frontend 
 
 ## Local setup
 
-The backend reads its ignored root `.env` file. Copy `.env.example` to `.env` and fill in database and Cloudinary settings. `JWT_SECRET_KEY` must be a random value of at least 32 characters. The frontend reads `frontend/.env.local`; use `NEXT_PUBLIC_API_URL=http://127.0.0.1:8001` for this setup.
+The backend reads its ignored root `.env` file. Copy `.env.example` to `.env` and fill in database and Cloudinary settings. `JWT_SECRET_KEY` must be a random value of at least 32 characters. The frontend reads `frontend/.env.local`; use `NEXT_PUBLIC_API_URL=http://localhost:8001` so local requests share the `localhost` site with the frontend and can send its secure session cookie.
 
 Install and run the backend:
 
@@ -38,6 +38,10 @@ python scripts/bootstrap_admin.py
 
 The script stores only an Argon2 password hash and sets the selected user's role to `admin`. Admin sign-in redirects to `/admin`; both the admin page and its reports endpoint check the role. Public map reports remain available to everyone.
 
+## Tests
+
+Install the pinned Python dependencies with `pip install -r requirements.txt`, then run the backend smoke tests with `pytest`. They use an isolated in-memory SQLite database. Run the frontend validation tests from `frontend/` with `npm test`.
+
 ## Deployment
 
-Set backend environment variables in the hosting provider, including `DATABASE_URL`, Cloudinary credentials, `JWT_SECRET_KEY`, and `FRONTEND_ORIGINS` (comma-separated exact origins). Set `NEXT_PUBLIC_API_URL` to the public backend URL in the frontend hosting environment, then rebuild the frontend. Keep secrets out of `NEXT_PUBLIC_*` variables and out of git.
+Set backend environment variables in the hosting provider, including `DATABASE_URL`, Cloudinary credentials, `JWT_SECRET_KEY`, and `FRONTEND_ORIGINS` (comma-separated exact frontend origins, with no wildcard). Set `NEXT_PUBLIC_API_URL` to the public backend URL in the frontend hosting environment, then rebuild the frontend. Authentication uses an HTTPS-only HttpOnly cookie, so deploy both services over HTTPS and allow credentials for the exact frontend origin. Keep secrets out of `NEXT_PUBLIC_*` variables and out of git.

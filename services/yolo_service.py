@@ -1,3 +1,5 @@
+"""ONNX inference helpers that classify the supported road defect labels."""
+
 import io
 import numpy as np
 import onnxruntime as ort
@@ -12,6 +14,8 @@ VALID_DEFECT_CLASSES = {
 }
 
 class YOLOService:
+    """Load the ONNX model once and reuse it for incoming report images."""
+
     def __init__(self, model_path: str = "best.onnx"):
         self.session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
         self.input_name = self.session.get_inputs()[0].name
@@ -19,6 +23,7 @@ class YOLOService:
         self.img_size = self.input_shape[2] if isinstance(self.input_shape[2], int) else 640
 
     def process_image(self, image_bytes: bytes, conf_threshold: float = 0.25):
+        """Return validated defect labels and confidence values for one image."""
         image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
         image = image.resize((self.img_size, self.img_size))
         

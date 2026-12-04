@@ -1,3 +1,5 @@
+"""Cloudinary image storage adapter with a safe local failure result."""
+
 import os
 import uuid
 import io
@@ -16,6 +18,8 @@ cloudinary.config(
 )
 
 class StorageService:
+    """Upload validated road images to the configured Cloudinary account."""
+
     @staticmethod
     def upload_road_image(file_bytes: bytes, filename: str) -> str:
         """

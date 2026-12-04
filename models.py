@@ -1,8 +1,11 @@
+"""SQLAlchemy records for citizen accounts and their submitted road reports."""
+
 from sqlalchemy import Column, Integer, String, Float, Text, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
 from database import Base
 
 class User(Base):
+    """A citizen or administrator identity with owned reports."""
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -19,6 +22,7 @@ class User(Base):
 
 
 class Report(Base):
+    """One photo-based road scan and its inferred coordinates and result."""
     __tablename__ = "reports"
 
     id = Column(Integer, primary_key=True, index=True)

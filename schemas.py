@@ -1,4 +1,6 @@
-from pydantic import BaseModel, EmailStr, Field
+"""Request and response contracts shared by the RoadScan API routes."""
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from typing import Optional, List
 from datetime import datetime
 
@@ -17,8 +19,7 @@ class UserResponse(UserBase):
     role: str = "citizen"
     created_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class UserRegister(BaseModel):
@@ -27,9 +28,8 @@ class UserRegister(BaseModel):
     password: str = Field(min_length=8, max_length=128)
 
 
-class TokenResponse(BaseModel):
-    access_token: str
-    token_type: str = "bearer"
+class AuthSessionResponse(BaseModel):
+    """Public identity returned after the token is placed in an HttpOnly cookie."""
     expires_in: int
     user: UserResponse
 
@@ -59,8 +59,7 @@ class PublicReportResponse(ReportBase):
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ReportResponse(PublicReportResponse):

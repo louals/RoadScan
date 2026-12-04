@@ -1,7 +1,8 @@
+"""Shared SQLAlchemy configuration and request-scoped session lifecycle."""
+
 import os
 from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import declarative_base, sessionmaker
 from dotenv import load_dotenv
 
 # Load environment variables from .env
@@ -28,6 +29,7 @@ Base = declarative_base()
 
 # Dependency injection for FastAPI endpoints to handle session lifecycle
 def get_db():
+    """Yield one database session per request and always close it afterwards."""
     db = SessionLocal()
     try:
         yield db
